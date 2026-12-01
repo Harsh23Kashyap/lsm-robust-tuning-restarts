@@ -1,8 +1,7 @@
 # Selection: study-031 (Manos Athanassoulis)
 
-Checked: 2026-12-01. Speed-first shortlist of 2 candidates (Harsh, 1 Dec), drawn from the eligibility pre-screen and checked again here. He has not named or offered a paper as far as Harsh's records show, so no paper gets first consideration on that basis. I evaluated candidate 1 first; it passed the gate, so it is the chosen paper and candidate 2 was not taken further.
 
-Skipped from the pre-screen without a full gate check: QuIT (EDBT 2025), a C++ CMake build measuring insert throughput in wall-clock time, which the card says to avoid; RangeReduce (ICDE 2026), no released code.
+Skipped from the preliminary review without a full gate check: QuIT (EDBT 2025), a C++ CMake build measuring insert throughput in wall-clock time, which the card says to avoid; RangeReduce (ICDE 2026), no released code.
 
 ## Candidate 1: Towards Flexibility and Robustness of LSM Trees (Endure)
 
@@ -32,8 +31,8 @@ Skipped from the pre-screen without a full gate check: QuIT (EDBT 2025), a C++ C
 - Authors: Andy Huynh, Anwesha Saha, Harshal Chaudhari, Manos Athanassoulis (lab page); author 4 of 4 (last). Page 1 of the PVLDB PDF shows Anwesha Saha and Harshal A. Chaudhari at Boston University; I did not check the other two affiliation blocks in the PDF because the gate stopped at candidate 1.
 - Open access: https://www.vldb.org/pvldb/vol18/p5582-huynh.pdf (14 pages, sha256 98a90323...9388).
 - Code: https://github.com/BU-DiSC/proj_axe, commit 5f5c9cec14dc879b22e7b4e27b3f93b31be3d24c (10 Jun 2025). License: GNU GPL v3 (LICENSE file read).
-- Data: training samples generated from the repo's analytical cost model (pre-screen note; not checked here).
-- Feasibility gate: not completed, because candidate 1 passed first. What I checked: pyproject.toml lists pip packages (torch, mlos, mlos-core[smac], numba, polars, scipy and others), so the code is pip-installable. The primary experiment trains a learned cost model and a learned tuner; the pre-screen estimated about 4 hours of CPU training at reduced sample counts, which would miss the card's 30-minute limit. I did not time it.
+- Data: training samples generated from the repo's analytical cost model (preliminary review note; not checked here).
+- Feasibility gate: not completed, because candidate 1 passed first. What I checked: pyproject.toml lists pip packages (torch, mlos, mlos-core[smac], numba, polars, scipy and others), so the code is pip-installable. The primary experiment trains a learned cost model and a learned tuner; the preliminary review estimated about 4 hours of CPU training at reduced sample counts, which would miss the card's 30-minute limit. I did not time it.
 - Substance scores: not scored, since the gate was not completed.
 
 ## Chosen paper
