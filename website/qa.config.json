@@ -1,0 +1,106 @@
+{
+ "base": "/",
+ "readySelector": "#app[data-ready]",
+ "retrySelector": "#retry",
+ "errorSelector": "#error",
+ "storageKeys": [
+  "study-031-prefs"
+ ],
+ "steps": [
+  {
+   "name": "choose workload w4",
+   "actions": [
+    {
+     "select": [
+      "#pick-workload",
+      "4"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "text": [
+      "#cell-view h3",
+      "w4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choose rho 0",
+   "actions": [
+    {
+     "select": [
+      "#pick-rho",
+      "0"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "text": [
+      "#cell-view",
+      "above the 1% line"
+     ]
+    },
+    {
+     "count": [
+      "#chart .ring",
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "open evidence",
+   "actions": [
+    {
+     "click": "#more details:nth-of-type(2) summary"
+    }
+   ],
+   "expect": [
+    {
+     "visible": "#evidence .claims"
+    }
+   ]
+  }
+ ],
+ "motion": {
+  "reducedExpect": [
+   {
+    "hidden": "#play"
+   }
+  ],
+  "play": "#play",
+  "pausedExpect": [
+   {
+    "text": [
+     "#playstate",
+     "Paused"
+    ]
+   }
+  ]
+ },
+ "export": {
+  "before": [
+   {
+    "select": [
+     "#pick-workload",
+     "4"
+    ]
+   },
+   {
+    "select": [
+     "#pick-rho",
+     "0"
+    ]
+   }
+  ],
+  "trigger": "#export",
+  "checker": "python3 website/tools/check_export.py {file}"
+ },
+ "colorSchemes": [
+  "dark"
+ ],
+ "minTabStops": 8
+}

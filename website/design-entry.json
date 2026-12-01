@@ -1,0 +1,9 @@
+{
+ "slug": "study-031",
+ "institution": "Boston University",
+ "area": "database systems: LSM-tree tuning under workload uncertainty",
+ "accent": "#487800",
+ "type_pairing": "Avenir Next Condensed headings and labels / Iowan Old Style text / Andale Mono tuning figures",
+ "archetype": "level-stack split: question, paper result and finding beside one saved cell drawn as three level stacks (nominal, released solve, restarted solve)",
+ "signature": "level stack: a tuning drawn as its compaction levels, leveling as one solid run per level and tiering as a level cut into several runs, labelled with size ratio T and filter bits h"
+}

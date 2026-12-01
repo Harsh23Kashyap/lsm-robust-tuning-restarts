@@ -1,0 +1,230 @@
+{
+ "validator": "validate/validate_extension.py",
+ "label": "separately implemented local validation",
+ "run": "results/extension/rerun-1",
+ "inputs": {
+  "results/extension/rerun-1/cells.jsonl": "eb2b81813b1ff23ada61634104dba35a279f75ac7d34750118ac80639a86c07c",
+  "results/extension/rerun-1/summary.json": "7733ace1c9ea02f80e83c26bf51ec8eff75d61cfa9e73ac3f384513866bff17b",
+  "results/extension/rerun-1/progress.jsonl": "188e100bfebf3ba5fb68c690b4820f656e09738d6181e1fb059784a3f42d1573",
+  "PROTOCOL.md": "a292f1d911fb3a26eb559e816850defd5d7ceeba6b5456a03c87489dd097d53d"
+ },
+ "passed": true,
+ "checks": [
+  {
+   "name": "cohort membership is the protocol rule (15 x 16 minus 20 development cells)",
+   "ok": true,
+   "detail": "220 unique of 220"
+  },
+  {
+   "name": "cells are in cohort order (workload, then rho)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "progress.jsonl matches cells.jsonl line for line",
+   "ok": true,
+   "detail": "220 progress lines"
+  },
+  {
+   "name": "each workload has one weight vector and category, weights sum to 1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every tuning is inside the protocol bounds (h in [1, 9.161], T in [2, 100])",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "control keeps the policy with the lower dual objective",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mechanism flag recomputed from obj_tiering > 1e6",
+   "ok": true,
+   "detail": "209 of 209 rho > 0 cells; obj_tiering equals rho x 1e20 in 209 of 209"
+  },
+  {
+   "name": "nominal cost recomputed from the cost model (w . c)",
+   "ok": true,
+   "detail": "max relative diff 2.22e-16"
+  },
+  {
+   "name": "worst-case costs recomputed by exponential tilt match cells.jsonl",
+   "ok": true,
+   "detail": "max relative diff 6.66e-16 over 440 tunings, tolerance 1e-06"
+  },
+  {
+   "name": "weak duality: recomputed worst case never exceeds the solver's dual objective",
+   "ok": true,
+   "detail": "0 of 440 violations"
+  },
+  {
+   "name": "relative reductions recomputed",
+   "ok": true,
+   "detail": "max absolute diff 5.91e-16"
+  },
+  {
+   "name": "no cell gets worse beyond solver noise (treatment includes the control starts)",
+   "ok": true,
+   "detail": "min recomputed reduction -1.30e-16"
+  },
+  {
+   "name": "no cell sits within tolerance of the 1% threshold",
+   "ok": true,
+   "detail": "closest distance 0.0061"
+  },
+  {
+   "name": "improved flags recomputed from the worst-case costs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "n_improved and share recomputed",
+   "ok": true,
+   "detail": "3 of 220"
+  },
+  {
+   "name": "Wilson 95% interval recomputed",
+   "ok": true,
+   "detail": "0.0046 to 0.0393"
+  },
+  {
+   "name": "decision recomputed with a separately coded cluster bootstrap",
+   "ok": true,
+   "detail": "own bootstrap 0.0000 to 0.0273; producer [0.0, 0.02727272727272727]"
+  },
+  {
+   "name": "secondary counts recounted",
+   "ok": true,
+   "detail": "{\"failed_cells\": 0, \"treatment_selects_tiering\": 3, \"improved_cells_treatment_tiering\": 3, \"improved_cells_write_share_ge_0.33\": 3, \"control_selects_tiering\": 0, \"cells_treatment_worse_on_benchmark\": 84}"
+  },
+  {
+   "name": "median relative reduction recomputed",
+   "ok": true,
+   "detail": "3.397e-09"
+  },
+  {
+   "name": "mean treatment versus control benchmark delta re-averaged from per-cell values",
+   "ok": true,
+   "detail": "-0.006492; the 10,000-workload benchmark itself was not recomputed"
+  },
+  {
+   "name": "start counts",
+   "ok": true,
+   "detail": "2149 of 8360 treatment starts non-zero exit; 0 of 220 chosen control solves"
+  }
+ ],
+ "corruption_tests": [
+  {
+   "name": "reorder two cells",
+   "rejected": true,
+   "failed_checks": [
+    "cells are in cohort order (workload, then rho)",
+    "progress.jsonl matches cells.jsonl line for line"
+   ]
+  },
+  {
+   "name": "change one treatment worst-case score by 2%",
+   "rejected": true,
+   "failed_checks": [
+    "worst-case costs recomputed by exponential tilt match cells.jsonl"
+   ]
+  },
+  {
+   "name": "swap two control scores",
+   "rejected": true,
+   "failed_checks": [
+    "worst-case costs recomputed by exponential tilt match cells.jsonl"
+   ]
+  },
+  {
+   "name": "drop one cell",
+   "rejected": true,
+   "failed_checks": [
+    "cohort membership is the protocol rule (15 x 16 minus 20 development cells)",
+    "cells are in cohort order (workload, then rho)",
+    "progress.jsonl matches cells.jsonl line for line",
+    "n_improved and share recomputed",
+    "Wilson 95% interval recomputed",
+    "mean treatment versus control benchmark delta re-averaged from per-cell values",
+    "start counts"
+   ]
+  },
+  {
+   "name": "replace a cell by a development cell",
+   "rejected": true,
+   "failed_checks": [
+    "cohort membership is the protocol rule (15 x 16 minus 20 development cells)",
+    "cells are in cohort order (workload, then rho)",
+    "progress.jsonl matches cells.jsonl line for line",
+    "worst-case costs recomputed by exponential tilt match cells.jsonl"
+   ]
+  },
+  {
+   "name": "flip one improved label",
+   "rejected": true,
+   "failed_checks": [
+    "improved flags recomputed from the worst-case costs"
+   ]
+  },
+  {
+   "name": "raise n_improved in summary.json",
+   "rejected": true,
+   "failed_checks": [
+    "n_improved and share recomputed"
+   ]
+  },
+  {
+   "name": "flip one treatment policy",
+   "rejected": true,
+   "failed_checks": [
+    "worst-case costs recomputed by exponential tilt match cells.jsonl",
+    "weak duality: recomputed worst case never exceeds the solver's dual objective",
+    "relative reductions recomputed",
+    "no cell gets worse beyond solver noise (treatment includes the control starts)",
+    "secondary counts recounted"
+   ]
+  }
+ ],
+ "recomputed": {
+  "primary_endpoint": 0.013636363636363636,
+  "n_improved": 3,
+  "n_cells": 220,
+  "wilson_95": [
+   0.0046482370569133034,
+   0.039317965060173155
+  ],
+  "cluster_bootstrap_95_own": [
+   0.0,
+   0.02727272727272727
+  ],
+  "decision": "tie",
+  "mechanism_share": 1.0,
+  "improved_cells": [
+   [
+    4,
+    0.0,
+    0.3594
+   ],
+   [
+    9,
+    0.0,
+    0.1503
+   ],
+   [
+    12,
+    0.0,
+    0.1092
+   ]
+  ],
+  "failed_cells": 0,
+  "treatment_selects_tiering": 3,
+  "improved_cells_treatment_tiering": 3,
+  "improved_cells_write_share_ge_0.33": 3,
+  "control_selects_tiering": 0,
+  "cells_treatment_worse_on_benchmark": 84,
+  "median_relative_reduction": 3.3972334622133587e-09
+ }
+}

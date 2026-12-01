@@ -1,0 +1,36 @@
+{
+ "n_cohort_cells": 220,
+ "ordering_min_z_skewed_rho_ge_0.5": 65.17948756032155,
+ "ordering_max_z_uniform_rho_ge_1": -34.90114927460117,
+ "dual_obj_minus_exact_worst_case_relative": {
+  "min": 0.0,
+  "max": 0.030726564525669946
+ },
+ "threshold": 0.01,
+ "precision_at_cohort_size": {
+  "0.05": {
+   "wilson_95": [
+    0.028145464011113473,
+    0.08729990056450859
+   ],
+   "half_width": 0.02957721827669756,
+   "half_width_if_15_clusters": 0.110295361038743
+  },
+  "0.1": {
+   "wilson_95": [
+    0.06696900171185538,
+    0.14676021124425312
+   ],
+   "half_width": 0.03989560476619887,
+   "half_width_if_15_clusters": 0.15182094717133074
+  },
+  "0.5": {
+   "wilson_95": [
+    0.4344990149021871,
+    0.5655009850978129
+   ],
+   "half_width": 0.06550098509781288,
+   "half_width_if_15_clusters": 0.2530349119522179
+  }
+ }
+}

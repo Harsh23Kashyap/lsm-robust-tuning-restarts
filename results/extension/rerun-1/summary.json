@@ -1,0 +1,24 @@
+{
+ "n_cells": 220,
+ "n_improved": 3,
+ "share_improved": 0.013636363636363636,
+ "wilson_95": [
+  0.0046482370569133034,
+  0.039317965060173155
+ ],
+ "cluster_bootstrap_95": [
+  0.0,
+  0.02727272727272727
+ ],
+ "decision": "tie",
+ "failed_cells": 0,
+ "mechanism_check_tiering_stuck_share_rho_pos": 1.0,
+ "treatment_selects_tiering": 3,
+ "improved_cells_treatment_tiering": 3,
+ "improved_cells_write_share_ge_0.33": 3,
+ "control_selects_tiering": 0,
+ "median_relative_reduction": 3.3972334622133587e-09,
+ "mean_delta_treatment_vs_control": -0.006491649303208608,
+ "cells_treatment_worse_on_benchmark": 84,
+ "seconds": 89.78
+}

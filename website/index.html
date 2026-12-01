@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Restarting the Endure LSM tuning solver: an independent study</title>
+  <meta name="description" content="A rerun of the released Endure solver for robust LSM-tree tuning, and a pre-registered test of whether restarting it finds lower worst-case costs.">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <p id="status" role="status" aria-live="polite" aria-busy="true">Loading saved results</p>
+    <div id="error" class="error" hidden>
+      <p>The saved results could not be loaded, so the cell inspector and the chart cannot be shown. Check the connection and try again.</p>
+      <button id="retry" type="button">Retry</button>
+    </div>
+    <div id="app" hidden>
+      <header class="hero">
+        <div class="hero-text">
+          <p class="kicker">An independent study of Huynh, Chaudhari, Terzi and Athanassoulis, The VLDB Journal 33(4), 2024</p>
+          <h1>Does the released Endure solver miss better robust LSM tunings because of where it starts?</h1>
+          <p class="lede">The paper tunes an LSM tree for a workload that may drift. It picks the size ratio T, the Bloom filter bits per entry h and the compaction policy that keep the worst-case cost low over every workload within a KL-divergence distance rho of the expected one. In its model-based evaluation these robust tunings beat the nominal tuning for skewed workloads once rho reaches 0.5.</p>
+          <dl class="pair-list headline">
+            <dt>What we found</dt>
+            <dd>Solving both policies from 19 starts each lowered the worst-case cost by more than 1% in 3 of 220 cells. The pre-registered target was a share of at least 0.10, so the pre-registered decision is a tie.</dd>
+            <dt>The released solve</dt>
+            <dd>It picks leveling in 220 of 220 cells. Its tiering branch stays at its lambda = 1e20 start in 209 of 209 cells with rho above 0, yet outside the 3 improved cells the restarts gain at most 0.39%.</dd>
+          </dl>
+          <p class="actions"><a class="button primary" href="#inspect">Inspect a cell</a></p>
+        </div>
+        <section class="hero-example" aria-labelledby="example-title">
+          <h2 id="example-title" class="small-heading">Saved cell</h2>
+          <div id="example"></div>
+        </section>
+      </header>
+
+      <section id="paper" class="band" aria-labelledby="paper-title">
+        <h2 id="paper-title">The paper</h2>
+        <div class="stack-grid prose-grid">
+          <div>
+            <h3>What it set out to do</h3>
+            <p>Classic LSM tuning assumes the workload is known. Endure asks for a tuning that stays good when the observed mix of empty point reads, non-empty point reads, range reads and writes drifts away from the expected mix, with drift measured as KL divergence.</p>
+          </div>
+          <div>
+            <h3>The method in plain terms</h3>
+            <p>An analytical model gives the expected disk cost per operation for a policy, a size ratio and a filter budget. The robust tuning minimises the largest of those costs over every workload inside a KL ball of radius rho. The released code solves this through its dual, a smooth problem in T, h and one multiplier lambda, once for leveling and once for tiering, and keeps the lower.</p>
+          </div>
+          <div>
+            <h3>What we reproduced, on a development slice of the code's settings</h3>
+            <p>We ran the released solvers unchanged (BU-DiSC/endure at commit 6a67d12) on a 20-cell development slice. The reported ordering held: 9 of 9 skewed cells came out positive at rho of 0.5 and above, and the uniform workload came out at <span class="num">-0.0507</span> against the text's modest 5%. The printed Figure 7 tunings for one trimodal workload matched within our stated tolerance; that check was not blind, because a preflight had solved those tunings first.</p>
+            <p class="limit">The check covers the analytical cost model of the released code (leveling and tiering, relaxed T, N = 1e7 at 10 bits per element), not RocksDB measurements, K-LSM designs, integer T or the paper-text sampler.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="extension" class="band" aria-labelledby="extension-title">
+        <h2 id="extension-title">Our extension: restarting the released solver</h2>
+        <p class="measure">The released solve starts each policy once and keeps the lower dual objective. We kept those starts, added more for 19 per policy, and scored every result by its exact worst-case cost. The protocol was sealed before either arm solved a cohort cell. The cohort is every expected workload crossed with every value of rho, minus the 20 development cells: 220 cells.</p>
+
+        <h3>All 220 cohort cells: how much restarting lowered the worst-case cost</h3>
+        <figure class="chart-figure">
+          <div class="scroll-region" role="region" aria-label="Chart of the worst-case cost reduction in every cell" tabindex="0">
+            <div id="chart"></div>
+          </div>
+          <figcaption id="chart-caption">Each dot is one cohort cell, grouped by rho. Dots above the line lowered the worst-case cost by more than 1%. The ringed dot is the cell open in the inspector.</figcaption>
+        </figure>
+        <p class="measure">3 of 220 cells improved by more than 1%: a share of 0.014, with a Wilson 95% interval of 0.005 to 0.039 and a workload-cluster bootstrap 95% interval of 0.000 to 0.027. The pre-registered target was at least 0.10, so the decision is a tie. Outside the 3 improved cells the largest reduction is 0.39%, and the median over all 220 cells is 3.4e-9.</p>
+
+        <details class="results-by-setting">
+          <summary>Results by setting: rho above 0, rho = 0, the benchmark and solver exits</summary>
+        <h3>Cells with rho above 0: the tiering branch never moves</h3>
+        <p class="measure">In 209 of 209 cells with rho above 0, the released tiering branch ends where it started, at a dual objective of rho times 1e20, so every tuning it returns is leveling. Leveling wins those cells anyway: restarting tiering did not lower the worst-case cost by more than 1% in any of them.</p>
+
+        <h3>Cells at rho = 0, under the code's settings: three policy differences</h3>
+        <p class="measure">At rho = 0 the KL ball has radius 0, so the robust problem is the nominal one. All 3 improved cells are here: w4 (write share 0.97, reduction 36%), w9 (0.49, 15%) and w12 (0.33, 11%). In each the nominal tuning is tiering, and the released solve returns leveling at a higher cost: <span class="num">2.5213</span> against <span class="num">1.6152</span>, <span class="num">1.9226</span> against <span class="num">1.6337</span>, and <span class="num">1.4326</span> against <span class="num">1.2762</span>.</p>
+        <p class="measure limit">This is a difference in setup, not a test of the paper's Figure 6. We ran the code's settings, N = 1e7 entries instead of the text's 1e10 and the code's workload sampler, and which cost model produced the journal's Figure 6 is still open. Under those settings the released robust solve at rho = 0 differs in policy from the nominal tuning in 3 of the 11 rho = 0 cohort cells.</p>
+
+        <h3>The benchmark of 10,000 sampled workloads, all 220 cells: the restarts lose slightly</h3>
+        <p class="measure">Mean normalized delta throughput against the nominal tuning is 0.977 for the released solve and 0.962 for the restarted one; restarted against released averages <span class="num">-0.0065</span>. The restarted tuning is worse on the benchmark mean in 84 of 220 cells, and worse by more than 1% in the same 3 improved cells (<span class="num">-0.62</span>, <span class="num">-0.43</span>, <span class="num">-0.36</span>).</p>
+        <p class="measure limit">Label: actual local execution only. The validator recounted these figures but did not recompute the benchmark.</p>
+
+        <h3>Solver exits, all 220 cells</h3>
+        <p class="measure">2,149 of 8,360 restarted starts ended with a non-zero SLSQP exit mode, against 0 of 220 chosen released solves. Every kept tuning is still scored by its exact worst-case cost, so these exits can only hide better tunings the search missed.</p>
+        </details>
+      </section>
+
+      <section id="inspect" class="band inspector" aria-labelledby="inspect-title">
+        <h2 id="inspect-title">Inspect a cell</h2>
+        <p class="measure">Pick an expected workload and a value of rho from the cohort. The three tunings for that cell are drawn as level stacks, and the evidence for the cell, down to its line in cells.jsonl, opens below them.</p>
+        <div class="controls">
+          <label for="pick-workload">Expected workload</label>
+          <select id="pick-workload"></select>
+          <label for="pick-rho">Rho</label>
+          <select id="pick-rho"></select>
+          <div class="control-buttons">
+            <button id="play" type="button">Step through rho</button>
+            <button id="pause" type="button">Pause</button>
+            <span id="playstate" class="playstate" aria-live="polite">Stopped</span>
+          </div>
+        </div>
+        <div id="cell-view" aria-live="polite"></div>
+        <p class="actions"><button id="export" type="button" class="primary">Export this cell</button> <a class="quiet-link" href="/lsm-robust-tuning-restarts/check_export.py" download>Download the export checker</a></p>
+        <p class="measure note">The export is JSON with the package version, the sha256 of data.json, the claim ids it rests on and the cell record. Run <code>python3 check_export.py export.json data.json</code> to check it; inside the package it is also checked against cells.jsonl.</p>
+      </section>
+
+      <section id="more" class="band" aria-labelledby="more-title">
+        <h2 id="more-title">Methods, evidence and sources</h2>
+        <details>
+          <summary>Methods and limits</summary>
+          <ul class="measure">
+            <li>Scope: the analytical cost model of the released commit, leveling and tiering only, relaxed T, the code's sampler, N = 1e7 at 10 bits per element.</li>
+            <li>The validator took its cost formulas from the released cost_function.py, so a misreading shared by the paper code and the validator would not be caught.</li>
+            <li>19 starts per policy is a coarse search. A finer one could find lower worst-case costs.</li>
+            <li>The tie rests on the bootstrap upper bound of 0.027; the design cannot resolve an effect confined to 3 or fewer of the 15 workloads.</li>
+            <li>Not run: the full Figure 6 replication, integer T, the paper-text sampler, the RocksDB experiments.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Evidence and checks</summary>
+          <div id="evidence"></div>
+        </details>
+        <details>
+          <summary>Sources and licenses</summary>
+          <ul class="measure">
+            <li>Paper: Huynh, Chaudhari, Terzi, Athanassoulis, "Towards Flexibility and Robustness of LSM Trees", The VLDB Journal 33(4), 2024; read as arXiv 2311.10005v1 (<a href="https://arxiv.org/abs/2311.10005">arxiv.org/abs/2311.10005</a>). Not republished here.</li>
+            <li>Code: BU-DiSC/endure at commit 6a67d12 (<a href="https://github.com/BU-DiSC/endure">github.com/BU-DiSC/endure</a>), GNU GPL v3. The solvers were imported unchanged and are not copied into this site.</li>
+            <li>Design review method: unslop by Damir Sokolovsky, CC BY 4.0.</li>
+            <li>Every number on this page comes from the study's claims file or from the validated cell records; the build refuses to run if a validation failed or a result file changed.</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Built by Harsh Kashyap.</p>
+    <p>An independent study of "Towards Flexibility and Robustness of LSM Trees"; not affiliated with or endorsed by its authors.</p>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

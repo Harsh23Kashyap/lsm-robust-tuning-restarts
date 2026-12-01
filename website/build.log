@@ -1,0 +1,27 @@
+
+> build
+> npm run data && vite build
+
+
+> data
+> python3 build/project_data.py
+
+wrote website/public/data.json 220 cells
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 10 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/404.html                   0.31 kB │ gzip: 0.22 kB
+dist/index.html                12.38 kB │ gzip: 4.48 kB
+dist/assets/main-BWqOUA1K.css   8.23 kB │ gzip: 2.59 kB
+dist/assets/main-DamRBdUX.js   11.35 kB │ gzip: 4.48 kB
+✓ built in 281ms
+exit 0
+tsc 0
+
+> check
+> python3 build/check_projection.py
+
+projection check PASS (14 claims, 220 cells)
+check 0

@@ -1,0 +1,4 @@
+k=2 workloads with every rho>0 cell improved: share=0.136 cluster_boot_95=(0.0, 0.3333333333333333) decision=inconclusive
+k=3 workloads with every rho>0 cell improved: share=0.205 cluster_boot_95=(0.0, 0.4090909090909091) decision=inconclusive
+k=4 workloads with every rho>0 cell improved: share=0.255 cluster_boot_95=(0.06521739130434782, 0.4909090909090909) decision=supported
+k=5 workloads with every rho>0 cell improved: share=0.323 cluster_boot_95=(0.11555555555555555, 0.5720930232558139) decision=supported

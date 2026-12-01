@@ -1,0 +1,143 @@
+{
+  "paper": {
+    "title": "Towards Flexibility and Robustness of LSM Trees",
+    "version": "arXiv 2311.10005v1 (16 Nov 2023); journal version The VLDB Journal 33(4), 2024, not read",
+    "url": "https://arxiv.org/pdf/2311.10005v1",
+    "pdf_sha256": "53adaf7e01175c42775aab57cd359bb73b8cc54e25236b05971a231736664104"
+  },
+  "depth": "express",
+  "sections_read": [
+    "Abstract",
+    "1 Introduction",
+    "4 The Cost Model of LSM Trees (4.1 to 4.4)",
+    "5 The Nominal Tuning Problem (5.1 to 5.3)",
+    "6 The Robust Tuning Problem (6.1, 6.2, Algorithm 1)",
+    "7 Uncertainty Benchmark (Table 4, benchmark set B)",
+    "8 Model-Based Evaluation (8.1 Evaluation Metrics, 8.2 Experiment Design, 8.3 Results up to the entry-size sensitivity paragraph)",
+    "11 Discussion (including Limitations)"
+  ],
+  "pages_total": 25,
+  "pages_read": 13,
+  "pages_read_list": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    21
+  ],
+  "pages_skimmed": 12,
+  "pages_skimmed_list": [
+    3,
+    4,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25
+  ],
+  "skim_note": "Skimmed pages were read for section headings and figure captions only: 2 Background, 3 Preliminaries, 9 System-Based Evaluation, 10 Robustness of Flexible Designs, 12 Related Work, 13 Conclusion, references. Nothing is claimed from them. On page 21 only 11 Discussion was read; the start of 12 Related Work on that page was not.",
+  "figures_total": 19,
+  "tables_total": 5,
+  "figures_inspected": [
+    "Fig. 6 (rendered page 13 image)",
+    "Fig. 7 (rendered page 14 image)",
+    "Fig. 8a (rendered page 14 image)",
+    "Fig. 8b (rendered page 14 image)",
+    "Fig. 9 (rendered page 14 image)",
+    "Table 4 (text extraction, page 12)",
+    "Table 1, Table 2, Table 3 (text extraction, pages 5, 7, 8)"
+  ],
+  "code": {
+    "repo": "https://github.com/BU-DiSC/endure",
+    "commit": "6a67d12ba60cb546cc5dc747312ed2e30025ae28",
+    "license": "GPL-3.0 (LICENSE file read)",
+    "files_read": [
+      {
+        "path": "endure/lsm_tree/cost_function.py",
+        "lines": 126
+      },
+      {
+        "path": "endure/robust/workload_uncertainty.py",
+        "lines": 202
+      },
+      {
+        "path": "endure/jobs/sample_uncertain_workloads.py",
+        "lines": 85
+      },
+      {
+        "path": "endure/robust-lsm-trees.py",
+        "lines": 83
+      },
+      {
+        "path": "endure/sh/run_app.sh",
+        "lines": 8
+      },
+      {
+        "path": "endure/config/robust-lsm-trees.yaml",
+        "lines": 129
+      },
+      {
+        "path": "README.md",
+        "lines": 51
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "path": "endure/lsm_tree/nominal.py",
+      "reason": "On the reproduced path; only def and minimize lines were grepped this stage. Read in full before the baseline."
+    },
+    {
+      "path": "endure/jobs/create_workload_uncertainty_tunings.py",
+      "reason": "On the reproduced path; only the rho grid lines (31 to 37, 49, 91 to 96) were read. Read in full before the baseline."
+    },
+    {
+      "path": "endure/experiments/experiment_01.py",
+      "reason": "Likely the model-based comparison (docstring: compares nominal and robust performance over rho, workloads and memory bits per element); only the docstring was read. Read in full before the baseline."
+    },
+    {
+      "path": "endure/jobs/run_experiments.py",
+      "reason": "Dispatcher; not read this stage."
+    },
+    {
+      "path": "endure/lsm_tree/cost_func.py",
+      "reason": "389-line cost model with a KHybrid policy, possibly the K-LSM model; only the first 25 lines were read and no module in this commit imports it."
+    },
+    {
+      "path": "endure/experiments/experiment_02.py, experiment_04.py, experiment_06.py",
+      "reason": "Not on the Figure 6 to 9 path as far as the docstrings show; not read."
+    },
+    {
+      "path": "endure/experiments/experiment_03.py, experiment_05.py, experiment_07.py, endure/lsm_tree/PyRocksDB.py",
+      "reason": "RocksDB system experiments (Section 9); need the CMake build; out of scope."
+    },
+    {
+      "path": "tools/, src/, extern/, cmake/, CMakeLists.txt",
+      "reason": "C++ RocksDB runner and vendored dependencies; out of scope."
+    }
+  ],
+  "open_questions": [
+    "Benchmark sampler: the paper (page 12) samples each query count uniformly from (0, 10000); jobs/sample_uncertain_workloads.py uses np.random.randint(100), so counts run from 0 to 99, and the config sets N = 100000 samples per expected workload where the paper uses 10,000. An all-zero draw would divide by zero.",
+    "Rho grid: page 13 says 15 values of rho in (0.0, 4.0) with step 0.25, and Figure 6's axis runs 0.0 to 3.5; the config default is rho_low 0, rho_high 4, rho_step 0.1 (np.arange, so 40 values).",
+    "System scale: page 13 says 10 billion entries of 1 KB and 10 GB of memory; page 9 says 10 bits per element, or 10 GB in total, but 10 bits times 10 billion entries is 1.25e10 bytes. The config sets N = 10,000,000 and M = 8589934592 bits (1 GiB), with expected_memory_bits_per_element [10]. Which values produced Figures 6 to 9 is not stated in the code.",
+    "Cost model version: cost_function.py implements leveling and tiering only. With K_i = 1, Equation 9 gives a leveling write cost of f_seq (1 + f_a) T / (2B) per level, while cost_function.W gives (T - 1)(1 + phi) / (2B) per level. cost_func.py has a KHybrid policy but nothing imports it. Which model generated the journal's Figure 6 is unknown.",
+    "Equation 2 in the text extraction reads z1 * Z0(Phi) + z0 * Z1(Phi), with the weights swapped; cost_function.calculate_cost multiplies z0 by Z0. Check the rendered page 5.",
+    "Figure 6 text (page 13) says robust tunings show over 95% improvement on average for unimodal, bimodal and trimodal expected workloads when rho >= 0.5. Read from the plot, the trimodal curve sits near 0.55 to 0.65 for rho >= 0.5, and only the unimodal and bimodal curves exceed 0.95. It is unclear whether the 95% is an average across categories.",
+    "Figure 6 at rho = 0: read from the plot, the unimodal and bimodal averages are near 0.3 and the trimodal near 0.2, while page 13 says robust tunings at rho = 0 are very close to the nominal tunings (Figure 7, w11, shows near-zero delta at rho = 0).",
+    "Comparison counts: Section 8.2 reports over 2 million comparisons (15 expected workloads, 15 rho values, 10,000 workloads); Section 11 reports over 700 robust tunings and about 8.6 million comparisons, with robust better in over 80%. The extra runs behind the second count are not described in the pages read.",
+    "Integer size ratio: Section 5.2 relaxes T to a real number and takes the ceiling before deployment, yet Figures 7 and 8 report T values such as 46.3 and 11.9, which suggests the model-based evaluation uses the relaxed T. Confirm in experiment_01.py."
+  ]
+}

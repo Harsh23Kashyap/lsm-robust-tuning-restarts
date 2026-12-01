@@ -1,0 +1,9 @@
+# Structural numbers that are not claims: bibliographic fields, figure and page numbers, license versions.
+2024
+33
+4
+2311
+2311.10005
+7
+13
+4.0
